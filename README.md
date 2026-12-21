@@ -19,18 +19,55 @@
       on-conflict: wait
 ```
 
-Supported inputs
+## Inputs
 
-- [x] auth-key: **Required** input, for authentication.
-- [x] environment: **Required** input, to specify which environment to run the tests against. Configure environments by contacting us.
-- [ ] environment-variables: Optional environment variables for the test run, one per line (e.g. `NAME: value`). These override the environment's configured variables.
+Every input is optional.
+
+- `auth-key`: Project API key, used to authenticate the request.
+- `environment`: Slug of the environment to run the tests against. Without it, the run uses only the project's variables and the inputs of this step, and it has no reporters (no GitHub check, Slack or email).
+- `name`: Name that tells this run apart from other runs on the same commit (1-100 characters), shown in the GitHub check, Slack and email. Defaults to the environment name.
+- `branch`: Existing test repository branch to run. The run errors if the branch does not exist. Without it, a `pull_request` run uses the test branch named after the pull request's head branch, merged into the default branch, if that branch exists; other runs use the default branch.
+- `tags`: Tags selecting the tests to run (e.g. `@smoke`), comma-separated or one per line. A missing `@` is added. Replaces the environment's tags.
+- `exclude-tags`: Tags whose tests are skipped, comma-separated or one per line. Applied after every other selection. Replaces the environment's exclude tags.
+- `test-case-ids`: Playwright test ids to run (e.g. `1bd02eced4141fc31282-084163cf0ce372bd31e7`), comma-separated or one per line. Only these tests run.
+- `playwright-projects-match`: Glob patterns of the Playwright projects to run (e.g. `chromium*`), comma-separated or one per line. Replaces the environment's patterns.
+- `playwright-projects-ignore`: Glob patterns of the Playwright projects to skip, comma-separated or one per line. Applied after `playwright-projects-match`. Replaces the environment's patterns.
+- `environment-variables`: Environment variables for the test run, one per line (e.g. `NAME: value`). These override the environment's configured variables.
   - Use `BUILD_URL` to point the tests at the application build under test
   - For web, this points to a URL of the deployment (e.g. `https://staging.your-app.com`)
   - For mobile, this points to a downloadable file, ending in `.apk`, `.aab` or `.ipa`
-- [ ] metadata: Optional key-value pairs for custom metadata, one per line (e.g. `key: value`)
-- [ ] concurrency: Optional concurrency settings, with `group` and `on-conflict` (`cancel` or `wait`) on separate lines.
-- [ ] wait: Optional, defaults to `false`. When `true`, the step polls the run until it finishes and fails unless the run ended with no failures (snoozed failures are ignored). Bound the wait with the job's `timeout-minutes`. If the job is cancelled or times out while waiting, the action cancels the test run.
-- [ ] build-url: **Deprecated**, the build URL is sent to tests as the `BUILD_URL` environment variable — set it via `environment-variables` instead.
+- `metadata`: Key-value pairs for custom metadata, one per line (e.g. `key: value`).
+- `concurrency`: Concurrency settings, with `group` and `on-conflict` (`cancel` or `wait`) on separate lines.
+- `wait`: Defaults to `false`. When `true`, the step polls the run until it finishes and fails unless the run ended with no failures (snoozed failures are ignored). Bound the wait with the job's `timeout-minutes`. If the job is cancelled or times out while waiting, the action cancels the test run.
+- `build-url`: **Deprecated**, the build URL is sent to tests as the `BUILD_URL` environment variable. Set it via `environment-variables` instead.
+
+Reporters, reruns and the shard count can't be set from the action. Use the
+[API](https://empirical.run/docs/api-reference/introduction) for those.
+
+### Several runs on one commit
+
+Give each run a `name` so each gets its own GitHub check, Slack message and email.
+
+```yml
+- name: Smoke tests
+  uses: empirical-run/dispatch-action@v1
+  with:
+    auth-key: ${{ secrets.EMPIRICALRUN_KEY }}
+    environment: preview
+    name: smoke
+    tags: "@smoke"
+
+- name: Checkout tests
+  uses: empirical-run/dispatch-action@v1
+  with:
+    auth-key: ${{ secrets.EMPIRICALRUN_KEY }}
+    environment: preview
+    name: checkout
+    playwright-projects-match: chromium*
+    tags: |
+      @checkout
+      @payments
+```
 
 ### With metadata
 

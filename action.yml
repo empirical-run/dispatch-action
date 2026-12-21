@@ -16,8 +16,29 @@ inputs:
     description: "Deprecated: the build URL is now sent to tests as the BUILD_URL environment variable. Use the environment-variables input to set BUILD_URL instead."
     required: false
   environment:
-    description: "Environment to run the tests on"
-    required: true
+    description: "Slug of the environment to run the tests on. Without it, the run uses only the project's variables and the inputs of this step, and it has no reporters (no GitHub check, Slack or email)."
+    required: false
+  name:
+    description: "Name that tells this run apart from other runs on the same commit, shown in the GitHub check, Slack and email (1-100 characters). Defaults to the environment name."
+    required: false
+  branch:
+    description: "Existing test repository branch to run. The run errors if the branch does not exist. Without it, a pull_request run uses the test branch named after the pull request's head branch, merged into the default branch, if that branch exists; other runs use the default branch."
+    required: false
+  tags:
+    description: "Tags selecting the tests to run, comma-separated or one per line (e.g. '@smoke'). A missing '@' is added. Replaces the environment's tags."
+    required: false
+  exclude-tags:
+    description: "Tags whose tests are skipped, comma-separated or one per line. Applied after every other selection. Replaces the environment's exclude tags."
+    required: false
+  test-case-ids:
+    description: "Playwright test ids to run, comma-separated or one per line (e.g. '1bd02eced4141fc31282-084163cf0ce372bd31e7'). Only these tests run."
+    required: false
+  playwright-projects-match:
+    description: "Glob patterns of the Playwright projects to run, comma-separated or one per line (e.g. 'chromium*'). Replaces the environment's patterns."
+    required: false
+  playwright-projects-ignore:
+    description: "Glob patterns of the Playwright projects to skip, comma-separated or one per line. Applied after playwright-projects-match. Replaces the environment's patterns."
+    required: false
   environment-variables:
     description: "Environment variables for the test run, one per line (e.g. 'NAME: value'). These override the environment's configured variables."
     required: false
