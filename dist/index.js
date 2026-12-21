@@ -24706,6 +24706,13 @@ function parseConcurrency(input) {
     }
   };
 }
+function optionalInput(name) {
+  return core.getInput(name) || void 0;
+}
+function listInput(name) {
+  const items = core.getInput(name).split(/[\n,]/).map((item) => item.trim()).filter(Boolean);
+  return items.length > 0 ? items : void 0;
+}
 async function shareReportLink(testRun, headers) {
   if (typeof testRun.project_id !== "number") {
     core.warning(
@@ -24755,17 +24762,12 @@ void (async function run() {
     }
     const platform = core.getInput("platform");
     if (platform) {
-      core.warning(`platform is a deprecated input; use environment instead.`);
-    }
-    const environment = core.getInput("environment");
-    if (!platform && !environment) {
-      core.setFailed(
-        `Missing config parameter: either of "environment" or "platform" (deprecated) needs to passed`
+      core.warning(
+        `platform is not a supported input, and will be ignored. Use environment instead.`
       );
-      return;
     }
     const authKey = core.getInput("auth-key");
-    const branch = await getBranchName();
+    const buildBranch = await getBranchName();
     const metadataInput = core.getInput("metadata");
     let metadata;
     if (metadataInput) {
@@ -24810,10 +24812,17 @@ void (async function run() {
         body: {
           build: {
             commit: getCommitSha(),
-            branch,
+            branch: buildBranch,
             repo: getRepository()
           },
-          environment: environment.toLowerCase(),
+          environment: optionalInput("environment"),
+          name: optionalInput("name"),
+          branch: optionalInput("branch"),
+          tags: listInput("tags"),
+          exclude_tags: listInput("exclude-tags"),
+          test_case_ids: listInput("test-case-ids"),
+          playwright_projects_match: listInput("playwright-projects-match"),
+          playwright_projects_ignore: listInput("playwright-projects-ignore"),
           github_actor: await getActor(),
           trigger: getTrigger(),
           metadata,
