@@ -24760,12 +24760,6 @@ void (async function run() {
         `slack-webhook-url is not a supported input, and will be ignored.`
       );
     }
-    const platform = core.getInput("platform");
-    if (platform) {
-      core.warning(
-        `platform is not a supported input, and will be ignored. Use environment instead.`
-      );
-    }
     const authKey = core.getInput("auth-key");
     const buildBranch = await getBranchName();
     const metadataInput = core.getInput("metadata");
